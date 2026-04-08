@@ -1,0 +1,11 @@
+node_modules/
+data/notes/
+data/uploads/
+config/nomad.json
+*.log
+.env
+bin/qdrant
+bin/kiwix-*
+*.zim
+.DS_Store
+Thumbs.db

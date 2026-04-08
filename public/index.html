@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project N.O.M.A.D.</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <!-- Leaflet for offline maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Marked.js for markdown -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <span class="logo-icon">📡</span>
+          <div class="logo-text">
+            <span class="logo-title">N.O.M.A.D.</span>
+            <span class="logo-sub">Offline Node v1.0</span>
+          </div>
+        </div>
+        <button id="sidebar-toggle" class="icon-btn" title="Toggle sidebar">&#9776;</button>
+      </div>
+
+      <div class="status-bar">
+        <span class="status-dot" id="global-status-dot"></span>
+        <span id="global-status-text">Checking...</span>
+      </div>
+
+      <ul class="nav-list">
+        <li><a href="#dashboard" class="nav-link active" data-page="dashboard">
+          <span class="nav-icon">🏠</span><span class="nav-label">Dashboard</span>
+        </a></li>
+        <li><a href="#ai" class="nav-link" data-page="ai">
+          <span class="nav-icon">🤖</span><span class="nav-label">AI Assistant</span>
+          <span class="nav-badge" id="ai-badge"></span>
+        </a></li>
+        <li><a href="#maps" class="nav-link" data-page="maps">
+          <span class="nav-icon">🗺️</span><span class="nav-label">Offline Maps</span>
+        </a></li>
+        <li><a href="#notes" class="nav-link" data-page="notes">
+          <span class="nav-icon">📝</span><span class="nav-label">Notes</span>
+          <span class="nav-badge" id="notes-badge"></span>
+        </a></li>
+        <li><a href="#library" class="nav-link" data-page="library">
+          <span class="nav-icon">📚</span><span class="nav-label">Library</span>
+        </a></li>
+        <li><a href="#education" class="nav-link" data-page="education">
+          <span class="nav-icon">🎓</span><span class="nav-label">Education</span>
+        </a></li>
+        <li><a href="#tools" class="nav-link" data-page="tools">
+          <span class="nav-icon">🔧</span><span class="nav-label">Tools</span>
+        </a></li>
+        <li class="nav-divider"></li>
+        <li><a href="#status" class="nav-link" data-page="status">
+          <span class="nav-icon">📊</span><span class="nav-label">System Status</span>
+        </a></li>
+        <li><a href="#settings" class="nav-link" data-page="settings">
+          <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+        </a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="offline-badge">
+          <span>🔒</span> All data stays local
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+      <!-- Dashboard Page -->
+      <div id="page-dashboard" class="page active">
+        <div class="page-header">
+          <h1>Command Center</h1>
+          <p class="page-subtitle">Your offline survival node — fully operational</p>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card stat-card" id="stat-ai">
+            <div class="stat-icon">🤖</div>
+            <div class="stat-body">
+              <div class="stat-value" id="dash-ai-status">—</div>
+              <div class="stat-label">AI Assistant</div>
+            </div>
+            <div class="stat-dot offline" id="dash-ai-dot"></div>
+          </div>
+          <div class="card stat-card" id="stat-wiki">
+            <div class="stat-icon">📚</div>
+            <div class="stat-body">
+              <div class="stat-value" id="dash-wiki-status">—</div>
+              <div class="stat-label">Knowledge Library</div>
+            </div>
+            <div class="stat-dot offline" id="dash-wiki-dot"></div>
+          </div>
+          <div class="card stat-card" id="stat-edu">
+            <div class="stat-icon">🎓</div>
+            <div class="stat-body">
+              <div class="stat-value" id="dash-edu-status">—</div>
+              <div class="stat-label">Education</div>
+            </div>
+            <div class="stat-dot offline" id="dash-edu-dot"></div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-body">
+              <div class="stat-value" id="dash-notes-count">0</div>
+              <div class="stat-label">Saved Notes</div>
+            </div>
+            <div class="stat-dot online" id="dash-notes-dot"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <!-- Quick Actions -->
+          <div class="card">
+            <div class="card-header">
+              <h2>Quick Actions</h2>
+            </div>
+            <div class="quick-actions">
+              <button class="quick-btn" onclick="app.navigate('ai')">
+                <span>🤖</span>
+                <div><strong>Ask AI</strong><small>Chat with local LLM</small></div>
+              </button>
+              <button class="quick-btn" onclick="app.navigate('notes'); notes.newNote()">
+                <span>📝</span>
+                <div><strong>New Note</strong><small>Write something down</small></div>
+              </button>
+              <button class="quick-btn" onclick="app.navigate('maps')">
+                <span>🗺️</span>
+                <div><strong>View Maps</strong><small>Offline OpenStreetMap</small></div>
+              </button>
+              <button class="quick-btn" onclick="app.navigate('library')">
+                <span>📚</span>
+                <div><strong>Browse Library</strong><small>Wikipedia & archives</small></div>
+              </button>
+              <button class="quick-btn" onclick="app.navigate('tools')">
+                <span>🔧</span>
+                <div><strong>Tools</strong><small>Encode, hash, convert</small></div>
+              </button>
+              <button class="quick-btn" onclick="app.navigate('status')">
+                <span>📊</span>
+                <div><strong>System Status</strong><small>Services & resources</small></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- System Resources -->
+          <div class="card">
+            <div class="card-header">
+              <h2>System Resources</h2>
+              <button class="icon-btn" onclick="dashboard.refreshMetrics()" title="Refresh">↻</button>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <div class="metric-label">Memory Usage</div>
+                <div class="metric-bar-wrap">
+                  <div class="metric-bar"><div class="metric-fill" id="mem-bar" style="width:0%"></div></div>
+                  <span class="metric-val" id="mem-val">—</span>
+                </div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">CPU Load (1m avg)</div>
+                <div class="metric-bar-wrap">
+                  <div class="metric-bar"><div class="metric-fill" id="cpu-bar" style="width:0%"></div></div>
+                  <span class="metric-val" id="cpu-val">—</span>
+                </div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Hostname</div>
+                  <div class="metric-mini-val" id="sys-hostname">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Platform</div>
+                  <div class="metric-mini-val" id="sys-platform">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">CPU Cores</div>
+                  <div class="metric-mini-val" id="sys-cores">—</div>
+                </div>
+                <div class="metric-mini">
+                  <div class="metric-mini-label">Uptime</div>
+                  <div class="metric-mini-val" id="sys-uptime">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Notes -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Recent Notes</h2>
+            <button class="btn btn-sm" onclick="app.navigate('notes')">View all</button>
+          </div>
+          <div id="dash-recent-notes" class="recent-notes-list">
+            <div class="empty-state-sm">No notes yet — <a href="#notes" onclick="app.navigate('notes')">create one</a></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Chat Page -->
+      <div id="page-ai" class="page">
+        <div class="page-header">
+          <h1>AI Assistant</h1>
+          <p class="page-subtitle">Powered by Ollama — running entirely on your machine</p>
+        </div>
+        <div class="ai-layout">
+          <div class="card ai-card">
+            <div class="ai-toolbar">
+              <div class="ai-model-select">
+                <label>Model:</label>
+                <select id="ai-model-select">
+                  <option value="">Loading...</option>
+                </select>
+              </div>
+              <div class="ai-status" id="ai-status-pill">
+                <span class="status-dot offline"></span> Checking...
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="aiChat.clearHistory()">Clear chat</button>
+            </div>
+
+            <div id="ai-messages" class="ai-messages">
+              <div class="ai-welcome">
+                <div class="ai-welcome-icon">🤖</div>
+                <h3>NOMAD AI Assistant</h3>
+                <p>Running locally via Ollama. No internet required. All conversations stay on your machine.</p>
+                <div class="ai-suggestions">
+                  <button class="suggestion-btn" onclick="aiChat.sendSuggestion(this)">What survival supplies should I stockpile?</button>
+                  <button class="suggestion-btn" onclick="aiChat.sendSuggestion(this)">How do I purify water without modern tools?</button>
+                  <button class="suggestion-btn" onclick="aiChat.sendSuggestion(this)">Explain how solar power generation works</button>
+                  <button class="suggestion-btn" onclick="aiChat.sendSuggestion(this)">What are the basics of ham radio communication?</button>
+                </div>
+                <div class="ai-offline-warning" id="ai-offline-warning" style="display:none">
+                  <strong>⚠️ Ollama not detected</strong><br>
+                  Start Ollama with: <code>ollama serve</code><br>
+                  Then pull a model: <code>ollama pull llama3.2</code>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-input-area">
+              <div class="ai-input-wrap">
+                <textarea id="ai-input" placeholder="Ask anything... (Enter to send, Shift+Enter for newline)" rows="1"></textarea>
+                <button id="ai-send-btn" class="btn btn-primary" onclick="aiChat.send()">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Sidebar: Model Manager -->
+          <div class="card ai-sidebar">
+            <div class="card-header"><h3>Models</h3></div>
+            <div id="ai-models-list" class="models-list">
+              <div class="loading-sm">Loading...</div>
+            </div>
+            <div class="card-section">
+              <div class="card-header"><h4>Pull New Model</h4></div>
+              <input type="text" id="pull-model-input" placeholder="e.g. llama3.2, mistral, phi3" class="input-full" />
+              <button class="btn btn-sm btn-outline mt-sm" onclick="aiChat.pullModel()" style="width:100%">Download Model</button>
+              <div id="pull-progress" class="pull-progress" style="display:none"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Maps Page -->
+      <div id="page-maps" class="page">
+        <div class="page-header">
+          <h1>Offline Maps</h1>
+          <p class="page-subtitle">OpenStreetMap tiles — works without internet once cached</p>
+        </div>
+        <div class="card map-card">
+          <div class="map-toolbar">
+            <div class="map-search">
+              <input type="text" id="map-search-input" placeholder="Search location..." class="input-sm" />
+              <button class="btn btn-sm" onclick="maps.search()">Search</button>
+            </div>
+            <div class="map-controls">
+              <button class="btn btn-sm btn-outline" onclick="maps.locate()">📍 My Location</button>
+              <button class="btn btn-sm btn-outline" onclick="maps.resetView()">🌍 Reset View</button>
+              <select id="map-layer-select" onchange="maps.changeLayer(this.value)" class="select-sm">
+                <option value="osm">OpenStreetMap</option>
+                <option value="topo">Topographic</option>
+                <option value="satellite">Satellite (Online)</option>
+              </select>
+            </div>
+          </div>
+          <div id="map-container"></div>
+          <div class="map-info-bar">
+            <span id="map-coords">Lat: — | Lon: —</span>
+            <span id="map-zoom">Zoom: —</span>
+            <span class="map-note">💡 Tiles are cached offline after first load</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notes Page -->
+      <div id="page-notes" class="page">
+        <div class="page-header">
+          <h1>Notes</h1>
+          <p class="page-subtitle">Encrypted local storage — your knowledge base</p>
+        </div>
+        <div class="notes-layout">
+          <div class="card notes-list-panel">
+            <div class="card-header">
+              <input type="text" id="notes-search" placeholder="Search notes..." class="input-sm" oninput="notes.search(this.value)" />
+              <button class="btn btn-primary btn-sm" onclick="notes.newNote()">+ New</button>
+            </div>
+            <div id="notes-list" class="notes-list">
+              <div class="loading-sm">Loading notes...</div>
+            </div>
+            <div class="card-footer">
+              <button class="btn btn-sm btn-outline" onclick="notes.exportAll()">Export All</button>
+            </div>
+          </div>
+          <div class="card notes-editor-panel">
+            <div id="notes-editor-placeholder" class="editor-placeholder">
+              <div class="empty-state">
+                <span class="empty-icon">📝</span>
+                <h3>Select or create a note</h3>
+                <p>Your notes are stored locally as JSON files</p>
+                <button class="btn btn-primary" onclick="notes.newNote()">Create First Note</button>
+              </div>
+            </div>
+            <div id="notes-editor" style="display:none">
+              <div class="editor-toolbar">
+                <input type="text" id="note-title" placeholder="Note title..." class="note-title-input" />
+                <div class="editor-actions">
+                  <button class="btn btn-sm btn-outline" onclick="notes.togglePreview()">Preview</button>
+                  <button class="btn btn-sm btn-primary" onclick="notes.save()">Save</button>
+                  <button class="btn btn-sm btn-danger" onclick="notes.deleteNote()">Delete</button>
+                </div>
+              </div>
+              <div class="editor-split">
+                <textarea id="note-content" placeholder="Write in Markdown...&#10;&#10;# Heading&#10;**bold** *italic*&#10;- list item" class="note-textarea"></textarea>
+                <div id="note-preview" class="note-preview markdown-body" style="display:none"></div>
+              </div>
+              <div class="editor-footer">
+                <input type="text" id="note-tags" placeholder="Tags: comma, separated" class="input-sm" />
+                <span id="note-meta" class="note-meta"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Library Page -->
+      <div id="page-library" class="page">
+        <div class="page-header">
+          <h1>Knowledge Library</h1>
+          <p class="page-subtitle">Offline Wikipedia & archives via Kiwix</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h2>📚 Kiwix — Offline Wikipedia</h2></div>
+            <p>Kiwix serves full Wikipedia, Project Gutenberg, and other archives completely offline.</p>
+            <div class="service-status-block" id="kiwix-status-block">
+              <div class="status-checking">Checking Kiwix...</div>
+            </div>
+            <div class="library-actions">
+              <a id="kiwix-link" href="http://localhost:8888" target="_blank" class="btn btn-primary">Open Kiwix →</a>
+              <div class="install-hint">
+                <strong>Not installed?</strong>
+                <code>./install.sh --kiwix</code>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>🔬 Featured Collections</h2></div>
+            <div class="collection-list">
+              <div class="collection-item">
+                <span class="col-icon">🌐</span>
+                <div>
+                  <strong>Wikipedia (English)</strong>
+                  <small>Full offline encyclopedia — ~87GB</small>
+                </div>
+              </div>
+              <div class="collection-item">
+                <span class="col-icon">📖</span>
+                <div>
+                  <strong>Project Gutenberg</strong>
+                  <small>60,000+ free books — ~60GB</small>
+                </div>
+              </div>
+              <div class="collection-item">
+                <span class="col-icon">🔬</span>
+                <div>
+                  <strong>Stack Overflow</strong>
+                  <small>Programming Q&A — ~35GB</small>
+                </div>
+              </div>
+              <div class="collection-item">
+                <span class="col-icon">🏥</span>
+                <div>
+                  <strong>Medicine (Wikipedia)</strong>
+                  <small>Medical knowledge — ~4GB</small>
+                </div>
+              </div>
+              <div class="collection-item">
+                <span class="col-icon">📐</span>
+                <div>
+                  <strong>Math & Science</strong>
+                  <small>Khan Academy offline — via Kolibri</small>
+                </div>
+              </div>
+            </div>
+            <a href="https://library.kiwix.org" target="_blank" class="btn btn-sm btn-outline mt-sm" style="margin-top:12px">Browse Kiwix Library →</a>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>📁 Setup Instructions</h2></div>
+          <div class="code-block">
+<pre># Install Kiwix (Linux)
+wget https://download.kiwix.org/release/kiwix-tools/kiwix-tools_linux-x86_64.tar.gz
+tar -xvf kiwix-tools_linux-x86_64.tar.gz
+./kiwix-serve --port=8888 /path/to/your/zim/files
+
+# Download a ZIM file (e.g. Wikipedia)
+wget https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_*.zim
+
+# macOS (Homebrew)
+brew install kiwix</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education Page -->
+      <div id="page-education" class="page">
+        <div class="page-header">
+          <h1>Education</h1>
+          <p class="page-subtitle">Learn anything offline via Kolibri</p>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h2>🎓 Kolibri — Offline Learning</h2></div>
+            <p>Kolibri is an offline educational platform with Khan Academy, CK-12, and thousands of courses.</p>
+            <div class="service-status-block" id="kolibri-status-block">
+              <div class="status-checking">Checking Kolibri...</div>
+            </div>
+            <div class="library-actions">
+              <a id="kolibri-link" href="http://localhost:8080" target="_blank" class="btn btn-primary">Open Kolibri →</a>
+              <div class="install-hint">
+                <strong>Not installed?</strong>
+                <code>pip install kolibri && kolibri start</code>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>📚 Available Subjects</h2></div>
+            <div class="subject-grid">
+              <div class="subject-chip">🔢 Math</div>
+              <div class="subject-chip">🔬 Science</div>
+              <div class="subject-chip">📖 Reading</div>
+              <div class="subject-chip">💻 Computing</div>
+              <div class="subject-chip">🗺️ History</div>
+              <div class="subject-chip">🎨 Arts</div>
+              <div class="subject-chip">🌍 Geography</div>
+              <div class="subject-chip">⚕️ Health</div>
+            </div>
+            <p class="mt-sm"><strong>Includes:</strong> Khan Academy, CK-12, PhET Simulations, RACHEL Content, and more — all offline.</p>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2>⚡ Quick Setup</h2></div>
+          <div class="code-block">
+<pre># Install Kolibri (Python)
+pip install kolibri
+
+# Start Kolibri (runs on port 8080)
+kolibri start
+
+# Or use the standalone installer:
+# https://learningequality.org/kolibri/
+
+# Import content channels
+kolibri manage importchannel --token=&lt;channel-token&gt;
+kolibri manage importcontent --channel_id=&lt;channel-id&gt;</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tools Page -->
+      <div id="page-tools" class="page">
+        <div class="page-header">
+          <h1>Tools</h1>
+          <p class="page-subtitle">Local utilities — no internet needed</p>
+        </div>
+        <div class="grid grid-2">
+          <!-- Text Tools -->
+          <div class="card">
+            <div class="card-header"><h2>🔐 Hash Generator</h2></div>
+            <textarea id="hash-input" placeholder="Enter text to hash..." class="tool-textarea" rows="3"></textarea>
+            <div class="tool-actions">
+              <button class="btn btn-sm" onclick="tools.hash('MD5')">MD5</button>
+              <button class="btn btn-sm" onclick="tools.hash('SHA-1')">SHA-1</button>
+              <button class="btn btn-sm" onclick="tools.hash('SHA-256')">SHA-256</button>
+              <button class="btn btn-sm" onclick="tools.hash('SHA-512')">SHA-512</button>
+            </div>
+            <div id="hash-output" class="tool-output"></div>
+          </div>
+
+          <!-- Base64 -->
+          <div class="card">
+            <div class="card-header"><h2>🔄 Base64 Encoder/Decoder</h2></div>
+            <textarea id="b64-input" placeholder="Enter text or base64..." class="tool-textarea" rows="3"></textarea>
+            <div class="tool-actions">
+              <button class="btn btn-sm" onclick="tools.b64encode()">Encode →</button>
+              <button class="btn btn-sm" onclick="tools.b64decode()">← Decode</button>
+              <button class="btn btn-sm btn-outline" onclick="tools.b64copy()">Copy</button>
+            </div>
+            <div id="b64-output" class="tool-output"></div>
+          </div>
+
+          <!-- JSON Formatter -->
+          <div class="card">
+            <div class="card-header"><h2>📋 JSON Formatter</h2></div>
+            <textarea id="json-input" placeholder='{"key": "value", "array": [1,2,3]}' class="tool-textarea" rows="4"></textarea>
+            <div class="tool-actions">
+              <button class="btn btn-sm" onclick="tools.jsonFormat()">Format</button>
+              <button class="btn btn-sm" onclick="tools.jsonMinify()">Minify</button>
+              <button class="btn btn-sm" onclick="tools.jsonValidate()">Validate</button>
+              <button class="btn btn-sm btn-outline" onclick="tools.jsonCopy()">Copy</button>
+            </div>
+            <pre id="json-output" class="tool-output code-output"></pre>
+          </div>
+
+          <!-- Unit Converter -->
+          <div class="card">
+            <div class="card-header"><h2>📏 Unit Converter</h2></div>
+            <div class="converter">
+              <div class="conv-row">
+                <input type="number" id="conv-input" placeholder="Value" class="input-sm" oninput="tools.convert()" />
+                <select id="conv-from" class="select-sm" onchange="tools.convert()">
+                  <optgroup label="Length">
+                    <option value="km">Kilometers</option><option value="mi">Miles</option>
+                    <option value="m">Meters</option><option value="ft">Feet</option>
+                    <option value="in">Inches</option><option value="cm">Centimeters</option>
+                  </optgroup>
+                  <optgroup label="Weight">
+                    <option value="kg">Kilograms</option><option value="lb">Pounds</option>
+                    <option value="oz">Ounces</option><option value="g">Grams</option>
+                  </optgroup>
+                  <optgroup label="Temperature">
+                    <option value="c">Celsius</option><option value="f">Fahrenheit</option><option value="k">Kelvin</option>
+                  </optgroup>
+                  <optgroup label="Volume">
+                    <option value="l">Liters</option><option value="gal">Gallons (US)</option>
+                    <option value="ml">Milliliters</option><option value="floz">Fluid oz</option>
+                  </optgroup>
+                </select>
+                <span>→</span>
+                <select id="conv-to" class="select-sm" onchange="tools.convert()">
+                  <optgroup label="Length">
+                    <option value="mi">Miles</option><option value="km">Kilometers</option>
+                    <option value="ft">Feet</option><option value="m">Meters</option>
+                    <option value="cm">Centimeters</option><option value="in">Inches</option>
+                  </optgroup>
+                  <optgroup label="Weight">
+                    <option value="lb">Pounds</option><option value="kg">Kilograms</option>
+                    <option value="g">Grams</option><option value="oz">Ounces</option>
+                  </optgroup>
+                  <optgroup label="Temperature">
+                    <option value="f">Fahrenheit</option><option value="c">Celsius</option><option value="k">Kelvin</option>
+                  </optgroup>
+                  <optgroup label="Volume">
+                    <option value="gal">Gallons (US)</option><option value="l">Liters</option>
+                    <option value="floz">Fluid oz</option><option value="ml">Milliliters</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div id="conv-result" class="tool-output"></div>
+            </div>
+          </div>
+
+          <!-- Text Stats -->
+          <div class="card">
+            <div class="card-header"><h2>📊 Text Analyzer</h2></div>
+            <textarea id="text-analyze-input" placeholder="Paste text here to analyze..." class="tool-textarea" rows="4" oninput="tools.analyzeText(this.value)"></textarea>
+            <div id="text-stats" class="text-stats">
+              <div class="stat-grid">
+                <div><strong id="ts-chars">0</strong><small>Characters</small></div>
+                <div><strong id="ts-words">0</strong><small>Words</small></div>
+                <div><strong id="ts-lines">0</strong><small>Lines</small></div>
+                <div><strong id="ts-sentences">0</strong><small>Sentences</small></div>
+                <div><strong id="ts-read">0m</strong><small>Read time</small></div>
+                <div><strong id="ts-unique">0</strong><small>Unique words</small></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Morse Code -->
+          <div class="card">
+            <div class="card-header"><h2>📡 Morse Code</h2></div>
+            <textarea id="morse-input" placeholder="Type text to encode (or morse to decode)..." class="tool-textarea" rows="2"></textarea>
+            <div class="tool-actions">
+              <button class="btn btn-sm" onclick="tools.textToMorse()">Text → Morse</button>
+              <button class="btn btn-sm" onclick="tools.morseToText()">Morse → Text</button>
+              <button class="btn btn-sm btn-outline" onclick="tools.playMorse()">▶ Play</button>
+            </div>
+            <div id="morse-output" class="tool-output morse-output"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Status Page -->
+      <div id="page-status" class="page">
+        <div class="page-header">
+          <h1>System Status</h1>
+          <p class="page-subtitle">Monitor all NOMAD services and resources</p>
+        </div>
+
+        <div class="grid grid-4">
+          <div class="card stat-card">
+            <div class="stat-icon">⚡</div>
+            <div class="stat-body">
+              <div class="stat-value" id="status-uptime">—</div>
+              <div class="stat-label">Process Uptime</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">🧠</div>
+            <div class="stat-body">
+              <div class="stat-value" id="status-mem">—</div>
+              <div class="stat-label">Memory Used</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">💻</div>
+            <div class="stat-body">
+              <div class="stat-value" id="status-cpu">—</div>
+              <div class="stat-label">CPU Load</div>
+            </div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-body">
+              <div class="stat-value" id="status-notes">—</div>
+              <div class="stat-label">Total Notes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Services</h2>
+            <button class="btn btn-sm btn-outline" onclick="statusPage.refresh()">↻ Refresh</button>
+          </div>
+          <div id="services-grid" class="services-grid">
+            <div class="loading-sm">Checking services...</div>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h2>System Info</h2></div>
+            <div id="status-sysinfo" class="sysinfo-table"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h2>AI Models Installed</h2></div>
+            <div id="status-models" class="models-status-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Page -->
+      <div id="page-settings" class="page">
+        <div class="page-header">
+          <h1>Settings</h1>
+          <p class="page-subtitle">Configure your NOMAD node</p>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h2>🤖 AI Configuration</h2></div>
+            <div class="form-group">
+              <label>Ollama URL</label>
+              <input type="url" id="cfg-ollama-url" placeholder="http://localhost:11434" class="input-full" />
+            </div>
+            <div class="form-group">
+              <label>Default Model</label>
+              <input type="text" id="cfg-ollama-model" placeholder="llama3.2" class="input-full" />
+            </div>
+            <div class="form-group">
+              <label>Qdrant (Vector DB) URL</label>
+              <input type="url" id="cfg-qdrant-url" placeholder="http://localhost:6333" class="input-full" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>📚 Services Configuration</h2></div>
+            <div class="form-group">
+              <label>Kiwix URL</label>
+              <input type="url" id="cfg-kiwix-url" placeholder="http://localhost:8888" class="input-full" />
+            </div>
+            <div class="form-group">
+              <label>Kolibri URL</label>
+              <input type="url" id="cfg-kolibri-url" placeholder="http://localhost:8080" class="input-full" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>🗺️ Map Default Location</h2></div>
+            <div class="form-group">
+              <label>Default Latitude</label>
+              <input type="number" id="cfg-lat" step="0.0001" placeholder="39.8283" class="input-full" />
+            </div>
+            <div class="form-group">
+              <label>Default Longitude</label>
+              <input type="number" id="cfg-lon" step="0.0001" placeholder="-98.5795" class="input-full" />
+            </div>
+            <div class="form-group">
+              <label>Default Zoom Level (1-18)</label>
+              <input type="number" id="cfg-zoom" min="1" max="18" placeholder="4" class="input-full" />
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h2>🎨 Appearance</h2></div>
+            <div class="form-group">
+              <label>Theme</label>
+              <select id="cfg-theme" class="input-full">
+                <option value="dark">Dark (Default)</option>
+                <option value="light">Light</option>
+                <option value="military">Military Green</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Node Name</label>
+              <input type="text" id="cfg-sitename" placeholder="Project N.O.M.A.D." class="input-full" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card settings-footer">
+          <button class="btn btn-primary btn-lg" onclick="settingsPage.save()">💾 Save Configuration</button>
+          <button class="btn btn-outline" onclick="settingsPage.load()">↺ Reset to Saved</button>
+          <div id="settings-msg" class="settings-msg"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast notifications -->
+  <div id="toast-container"></div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/ai.js"></script>
+  <script src="/js/maps.js"></script>
+  <script src="/js/notes.js"></script>
+  <script src="/js/tools.js"></script>
+  <script src="/js/status.js"></script>
+  <script src="/js/settings.js"></script>
+</body>
+</html>
